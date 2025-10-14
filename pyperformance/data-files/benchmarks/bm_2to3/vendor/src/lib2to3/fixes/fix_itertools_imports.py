@@ -1,15 +1,10 @@
 """ Fixer for imports of itertools.(imap|ifilter|izip|ifilterfalse) """
-
-# Local imports
 from lib2to3 import fixer_base
 from lib2to3.fixer_util import BlankLine, syms, token
 
-
 class FixItertoolsImports(fixer_base.BaseFix):
     BM_compatible = True
-    PATTERN = """
-              import_from< 'from' 'itertools' 'import' imports=any >
-              """ %(locals())
+    PATTERN = "\n              import_from< 'from' 'itertools' 'import' imports=any >\n              " % locals()
 
     def transform(self, node, results):
         imports = results['imports']
@@ -19,10 +14,8 @@ class FixItertoolsImports(fixer_base.BaseFix):
             children = imports.children
         for child in children[::2]:
             if child.type == token.NAME:
-                member = child.value
                 name_node = child
             elif child.type == token.STAR:
-                # Just leave the import as is.
                 return
             else:
                 assert child.type == syms.import_as_name
@@ -33,10 +26,11 @@ class FixItertoolsImports(fixer_base.BaseFix):
                 child.remove()
             elif member_name in ('ifilterfalse', 'izip_longest'):
                 node.changed()
-                name_node.value = ('filterfalse' if member_name[1] == 'f'
-                                   else 'zip_longest')
-
-        # Make sure the import statement is still sane
+                name_node.value = 'filterfalse' if member_name[1] == 'f' else 'zip_longest'
+            else:
+                pass
+        else:
+            pass
         children = imports.children[:] or [imports]
         remove_comma = True
         for child in children:
@@ -44,14 +38,16 @@ class FixItertoolsImports(fixer_base.BaseFix):
                 child.remove()
             else:
                 remove_comma ^= True
-
+        else:
+            pass
         while children and children[-1].type == token.COMMA:
             children.pop().remove()
-
-        # If there are no imports left, just get rid of the entire statement
-        if (not (imports.children or getattr(imports, 'value', None)) or
-            imports.parent is None):
+        else:
+            pass
+        if not (imports.children or getattr(imports, 'value', None)) or imports.parent is None:
             p = node.prefix
             node = BlankLine()
             node.prefix = p
             return node
+        else:
+            pass

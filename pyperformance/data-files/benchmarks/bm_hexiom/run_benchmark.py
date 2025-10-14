@@ -7,34 +7,17 @@ Source: https://github.com/slowfrog/hexiom : hexiom2.py, level36.txt
 
 (Main function tweaked by Armin Rigo.)
 """
-
 import io
-
 import pyperf
-
-# 2016-07-07: CPython 3.6 takes ~25 ms to solve the board level 25
 DEFAULT_LEVEL = 25
 
-
-##################################
 class Dir(object):
 
     def __init__(self, x, y):
         self.x = x
         self.y = y
-
-
-DIRS = [Dir(1, 0),
-        Dir(-1, 0),
-        Dir(0, 1),
-        Dir(0, -1),
-        Dir(1, 1),
-        Dir(-1, -1)]
-
+DIRS = [Dir(1, 0), Dir(-1, 0), Dir(0, 1), Dir(0, -1), Dir(1, 1), Dir(-1, -1)]
 EMPTY = 7
-
-##################################
-
 
 class Done(object):
     MIN_CHOICE_STRATEGY = 0
@@ -46,8 +29,7 @@ class Done(object):
 
     def __init__(self, count, empty=False):
         self.count = count
-        self.cells = None if empty else [
-            [0, 1, 2, 3, 4, 5, 6, EMPTY] for i in range(count)]
+        self.cells = None if empty else [[0, 1, 2, 3, 4, 5, 6, EMPTY] for i in range(count)]
 
     def clone(self):
         ret = Done(self.count, True)
@@ -73,6 +55,8 @@ class Done(object):
     def remove_all(self, v):
         for i in range(self.count):
             self.remove(i, v)
+        else:
+            pass
 
     def remove_unfixed(self, v):
         changed = False
@@ -80,12 +64,22 @@ class Done(object):
             if not self.already_done(i):
                 if self.remove(i, v):
                     changed = True
+                else:
+                    pass
+            else:
+                pass
+        else:
+            pass
         return changed
 
     def filter_tiles(self, tiles):
         for v in range(8):
             if tiles[v] == 0:
                 self.remove_all(v)
+            else:
+                pass
+        else:
+            pass
 
     def next_cell_min_choice(self):
         minlen = 10
@@ -94,6 +88,10 @@ class Done(object):
             if 1 < len(self.cells[i]) < minlen:
                 minlen = len(self.cells[i])
                 mini = i
+            else:
+                pass
+        else:
+            pass
         return mini
 
     def next_cell_max_choice(self):
@@ -103,23 +101,37 @@ class Done(object):
             if maxlen < len(self.cells[i]):
                 maxlen = len(self.cells[i])
                 maxi = i
+            else:
+                pass
+        else:
+            pass
         return maxi
 
     def next_cell_highest_value(self):
         maxval = -1
         maxi = -1
         for i in range(self.count):
-            if (not self.already_done(i)):
-                maxvali = max(k for k in self.cells[i] if k != EMPTY)
+            if not self.already_done(i):
+                maxvali = max((k for k in self.cells[i] if k != EMPTY))
                 if maxval < maxvali:
                     maxval = maxvali
                     maxi = i
+                else:
+                    pass
+            else:
+                pass
+        else:
+            pass
         return maxi
 
     def next_cell_first(self):
         for i in range(self.count):
-            if (not self.already_done(i)):
+            if not self.already_done(i):
                 return i
+            else:
+                pass
+        else:
+            pass
         return -1
 
     def next_cell_max_neighbors(self, pos):
@@ -128,11 +140,16 @@ class Done(object):
         for i in range(self.count):
             if not self.already_done(i):
                 cells_around = pos.hex.get_by_id(i).links
-                n = sum(1 if (self.already_done(nid) and (self[nid][0] != EMPTY)) else 0
-                        for nid in cells_around)
+                n = sum((1 if self.already_done(nid) and self[nid][0] != EMPTY else 0 for nid in cells_around))
                 if n > maxn:
                     maxn = n
                     maxi = i
+                else:
+                    pass
+            else:
+                pass
+        else:
+            pass
         return maxi
 
     def next_cell_min_neighbors(self, pos):
@@ -141,11 +158,16 @@ class Done(object):
         for i in range(self.count):
             if not self.already_done(i):
                 cells_around = pos.hex.get_by_id(i).links
-                n = sum(1 if (self.already_done(nid) and (self[nid][0] != EMPTY)) else 0
-                        for nid in cells_around)
+                n = sum((1 if self.already_done(nid) and self[nid][0] != EMPTY else 0 for nid in cells_around))
                 if n < minn:
                     minn = n
                     mini = i
+                else:
+                    pass
+            else:
+                pass
+        else:
+            pass
         return mini
 
     def next_cell(self, pos, strategy=HIGHEST_VALUE_STRATEGY):
@@ -162,10 +184,7 @@ class Done(object):
         elif strategy == Done.MIN_NEIGHBORS_STRATEGY:
             return self.next_cell_min_neighbors(pos)
         else:
-            raise Exception("Wrong strategy: %d" % strategy)
-
-##################################
-
+            raise Exception('Wrong strategy: %d' % strategy)
 
 class Node(object):
 
@@ -173,9 +192,6 @@ class Node(object):
         self.pos = pos
         self.id = id
         self.links = links
-
-##################################
-
 
 class Hex(object):
 
@@ -192,6 +208,10 @@ class Hex(object):
                 self.nodes_by_pos[pos] = node
                 self.nodes_by_id[node.id] = node
                 id += 1
+            else:
+                pass
+        else:
+            pass
         for y in range(1, size):
             for x in range(y, size * 2 - 1):
                 ry = size + y - 1
@@ -200,15 +220,25 @@ class Hex(object):
                 self.nodes_by_pos[pos] = node
                 self.nodes_by_id[node.id] = node
                 id += 1
+            else:
+                pass
+        else:
+            pass
 
     def link_nodes(self):
         for node in self.nodes_by_id:
-            (x, y) = node.pos
+            x, y = node.pos
             for dir in DIRS:
                 nx = x + dir.x
                 ny = y + dir.y
                 if self.contains_pos((nx, ny)):
-                    node.links.append(self.nodes_by_pos[(nx, ny)].id)
+                    node.links.append(self.nodes_by_pos[nx, ny].id)
+                else:
+                    pass
+            else:
+                pass
+        else:
+            pass
 
     def contains_pos(self, pos):
         return pos in self.nodes_by_pos
@@ -219,8 +249,6 @@ class Hex(object):
     def get_by_id(self, id):
         return self.nodes_by_id[id]
 
-
-##################################
 class Pos(object):
 
     def __init__(self, hex, tiles, done=None):
@@ -231,17 +259,11 @@ class Pos(object):
     def clone(self):
         return Pos(self.hex, self.tiles, self.done.clone())
 
-##################################
-
-
 def constraint_pass(pos, last_move=None):
     changed = False
     left = pos.tiles[:]
     done = pos.done
-
-    # Remove impossible values from free cells
-    free_cells = (range(done.count) if last_move is None
-                  else pos.hex.get_by_id(last_move).links)
+    free_cells = range(done.count) if last_move is None else pos.hex.get_by_id(last_move).links
     for i in free_cells:
         if not done.already_done(i):
             vmax = 0
@@ -252,128 +274,161 @@ def constraint_pass(pos, last_move=None):
                     if done[nid][0] != EMPTY:
                         vmin += 1
                         vmax += 1
+                    else:
+                        pass
                 else:
                     vmax += 1
-
+            else:
+                pass
             for num in range(7):
-                if (num < vmin) or (num > vmax):
+                if num < vmin or num > vmax:
                     if done.remove(i, num):
                         changed = True
-
-    # Computes how many of each value is still free
+                    else:
+                        pass
+                else:
+                    pass
+            else:
+                pass
+        else:
+            pass
+    else:
+        pass
     for cell in done.cells:
         if len(cell) == 1:
             left[cell[0]] -= 1
-
+        else:
+            pass
+    else:
+        pass
     for v in range(8):
-        # If there is none, remove the possibility from all tiles
-        if (pos.tiles[v] > 0) and (left[v] == 0):
+        if pos.tiles[v] > 0 and left[v] == 0:
             if done.remove_unfixed(v):
                 changed = True
+            else:
+                pass
         else:
-            possible = sum((1 if v in cell else 0) for cell in done.cells)
-            # If the number of possible cells for a value is exactly the number of available tiles
-            # put a tile in each cell
+            possible = sum((1 if v in cell else 0 for cell in done.cells))
             if pos.tiles[v] == possible:
                 for i in range(done.count):
                     cell = done.cells[i]
-                    if (not done.already_done(i)) and (v in cell):
+                    if not done.already_done(i) and v in cell:
                         done.set_done(i, v)
                         changed = True
-
-    # Force empty or non-empty around filled cells
-    filled_cells = (range(done.count) if last_move is None
-                    else [last_move])
+                    else:
+                        pass
+                else:
+                    pass
+            else:
+                pass
+    else:
+        pass
+    filled_cells = range(done.count) if last_move is None else [last_move]
     for i in filled_cells:
         if done.already_done(i):
             num = done[i][0]
-            empties = 0
             filled = 0
             unknown = []
             cells_around = pos.hex.get_by_id(i).links
             for nid in cells_around:
                 if done.already_done(nid):
                     if done[nid][0] == EMPTY:
-                        empties += 1
+                        pass
                     else:
                         filled += 1
                 else:
                     unknown.append(nid)
+            else:
+                pass
             if len(unknown) > 0:
                 if num == filled:
                     for u in unknown:
                         if EMPTY in done[u]:
                             done.set_done(u, EMPTY)
                             changed = True
-                        # else:
-                        #    raise Exception("Houston, we've got a problem")
+                        else:
+                            pass
+                    else:
+                        pass
                 elif num == filled + len(unknown):
                     for u in unknown:
                         if done.remove(u, EMPTY):
                             changed = True
-
+                        else:
+                            pass
+                    else:
+                        pass
+                else:
+                    pass
+            else:
+                pass
+        else:
+            pass
+    else:
+        pass
     return changed
-
-
 ASCENDING = 1
 DESCENDING = -1
-
 
 def find_moves(pos, strategy, order):
     done = pos.done
     cell_id = done.next_cell(pos, strategy)
     if cell_id < 0:
         return []
-
+    else:
+        pass
     if order == ASCENDING:
         return [(cell_id, v) for v in done[cell_id]]
     else:
-        # Try higher values first and EMPTY last
-        moves = list(reversed([(cell_id, v)
-                               for v in done[cell_id] if v != EMPTY]))
+        moves = list(reversed([(cell_id, v) for v in done[cell_id] if v != EMPTY]))
         if EMPTY in done[cell_id]:
             moves.append((cell_id, EMPTY))
+        else:
+            pass
         return moves
 
-
 def play_move(pos, move):
-    (cell_id, i) = move
+    cell_id, i = move
     pos.done.set_done(cell_id, i)
-
 
 def print_pos(pos, output):
     hex = pos.hex
     done = pos.done
     size = hex.size
     for y in range(size):
-        print(" " * (size - y - 1), end="", file=output)
+        print(' ' * (size - y - 1), end='', file=output)
         for x in range(size + y):
             pos2 = (x, y)
             id = hex.get_by_pos(pos2).id
             if done.already_done(id):
-                c = str(done[id][0]) if done[id][0] != EMPTY else "."
+                c = str(done[id][0]) if done[id][0] != EMPTY else '.'
             else:
-                c = "?"
-            print("%s " % c, end="", file=output)
-        print(end="\n", file=output)
+                c = '?'
+            print('%s ' % c, end='', file=output)
+        else:
+            pass
+        print(end='\n', file=output)
+    else:
+        pass
     for y in range(1, size):
-        print(" " * y, end="", file=output)
+        print(' ' * y, end='', file=output)
         for x in range(y, size * 2 - 1):
             ry = size + y - 1
             pos2 = (x, ry)
             id = hex.get_by_pos(pos2).id
             if done.already_done(id):
-                c = str(done[id][0]) if done[id][0] != EMPTY else "."
+                c = str(done[id][0]) if done[id][0] != EMPTY else '.'
             else:
-                c = "?"
-            print("%s " % c, end="", file=output)
-        print(end="\n", file=output)
-
-
+                c = '?'
+            print('%s ' % c, end='', file=output)
+        else:
+            pass
+        print(end='\n', file=output)
+    else:
+        pass
 OPEN = 0
 SOLVED = 1
 IMPOSSIBLE = -1
-
 
 def solved(pos, output, verbose=False):
     hex = pos.hex
@@ -387,8 +442,10 @@ def solved(pos, output, verbose=False):
         elif done.already_done(i):
             num = done[i][0]
             tiles[num] -= 1
-            if (tiles[num] < 0):
+            if tiles[num] < 0:
                 return IMPOSSIBLE
+            else:
+                pass
             vmax = 0
             vmin = 0
             if num != EMPTY:
@@ -398,42 +455,53 @@ def solved(pos, output, verbose=False):
                         if done[nid][0] != EMPTY:
                             vmin += 1
                             vmax += 1
+                        else:
+                            pass
                     else:
                         vmax += 1
-
-                if (num < vmin) or (num > vmax):
+                else:
+                    pass
+                if num < vmin or num > vmax:
                     return IMPOSSIBLE
+                else:
+                    pass
                 if num != vmin:
                     exact = False
+                else:
+                    pass
+            else:
+                pass
         else:
             all_done = False
-
-    if (not all_done) or (not exact):
+    else:
+        pass
+    if not all_done or not exact:
         return OPEN
-
+    else:
+        pass
     print_pos(pos, output)
     return SOLVED
-
 
 def solve_step(prev, strategy, order, output, first=False):
     if first:
         pos = prev.clone()
         while constraint_pass(pos):
             pass
+        else:
+            pass
     else:
         pos = prev
-
     moves = find_moves(pos, strategy, order)
     if len(moves) == 0:
         return solved(pos, output)
     else:
         for move in moves:
-            # print("Trying (%d, %d)" % (move[0], move[1]))
             ret = OPEN
             new_pos = pos.clone()
             play_move(new_pos, move)
-            # print_pos(new_pos)
             while constraint_pass(new_pos, move[0]):
+                pass
+            else:
                 pass
             cur_status = solved(new_pos, output)
             if cur_status != OPEN:
@@ -442,34 +510,34 @@ def solve_step(prev, strategy, order, output, first=False):
                 ret = solve_step(new_pos, strategy, order, output)
             if ret == SOLVED:
                 return SOLVED
+            else:
+                pass
+        else:
+            pass
     return IMPOSSIBLE
-
 
 def check_valid(pos):
     hex = pos.hex
     tiles = pos.tiles
-    # fill missing entries in tiles
     tot = 0
     for i in range(8):
         if tiles[i] > 0:
             tot += tiles[i]
         else:
             tiles[i] = 0
-    # check total
+    else:
+        pass
     if tot != hex.count:
-        raise Exception(
-            "Invalid input. Expected %d tiles, got %d." % (hex.count, tot))
-
+        raise Exception('Invalid input. Expected %d tiles, got %d.' % (hex.count, tot))
+    else:
+        pass
 
 def solve(pos, strategy, order, output):
     check_valid(pos)
     return solve_step(pos, strategy, order, output, first=True)
 
-
-# TODO Write an 'iterator' to go over all x,y positions
-
 def read_file(file):
-    lines = [line.strip("\r\n") for line in file.splitlines()]
+    lines = [line.strip('\r\n') for line in file.splitlines()]
     size = int(lines[0])
     hex = Hex(size)
     linei = 1
@@ -481,18 +549,20 @@ def read_file(file):
         for x in range(size + y):
             tile = line[p:p + 2]
             p += 2
-            if tile[1] == ".":
+            if tile[1] == '.':
                 inctile = EMPTY
             else:
                 inctile = int(tile)
             tiles[inctile] += 1
-            # Look for locked tiles
-            if tile[0] == "+":
-                # print("Adding locked tile: %d at pos %d, %d, id=%d" %
-                #      (inctile, x, y, hex.get_by_pos((x, y)).id))
+            if tile[0] == '+':
                 done.set_done(hex.get_by_pos((x, y)).id, inctile)
-
+            else:
+                pass
+        else:
+            pass
         linei += 1
+    else:
+        pass
     for y in range(1, size):
         ry = size - 1 + y
         line = lines[linei][y:]
@@ -500,167 +570,66 @@ def read_file(file):
         for x in range(y, size * 2 - 1):
             tile = line[p:p + 2]
             p += 2
-            if tile[1] == ".":
+            if tile[1] == '.':
                 inctile = EMPTY
             else:
                 inctile = int(tile)
             tiles[inctile] += 1
-            # Look for locked tiles
-            if tile[0] == "+":
-                # print("Adding locked tile: %d at pos %d, %d, id=%d" %
-                #      (inctile, x, ry, hex.get_by_pos((x, ry)).id))
+            if tile[0] == '+':
                 done.set_done(hex.get_by_pos((x, ry)).id, inctile)
+            else:
+                pass
+        else:
+            pass
         linei += 1
+    else:
+        pass
     hex.link_nodes()
     done.filter_tiles(tiles)
     return Pos(hex, tiles, done)
 
-
 def solve_file(file, strategy, order, output):
     pos = read_file(file)
     solve(pos, strategy, order, output)
-
-
 LEVELS = {}
-
-LEVELS[2] = ("""
-2
-  . 1
- . 1 1
-  1 .
-""", """\
- 1 1
-. . .
- 1 1
-""")
-
-LEVELS[10] = ("""
-3
-  +.+. .
- +. 0 . 2
- . 1+2 1 .
-  2 . 0+.
-   .+.+.
-""", """\
-  . . 1
- . 1 . 2
-0 . 2 2 .
- . . . .
-  0 . .
-""")
-
-LEVELS[20] = ("""
-3
-   . 5 4
-  . 2+.+1
- . 3+2 3 .
- +2+. 5 .
-   . 3 .
-""", """\
-  3 3 2
- 4 5 . 1
-3 5 2 . .
- 2 . . .
-  . . .
-""")
-
-LEVELS[25] = ("""
-3
-   4 . .
-  . . 2 .
- 4 3 2 . 4
-  2 2 3 .
-   4 2 4
-""", """\
-  3 4 2
- 2 4 4 .
-. . . 4 2
- . 2 4 3
-  . 2 .
-""")
-
-LEVELS[30] = ("""
-4
-    5 5 . .
-   3 . 2+2 6
-  3 . 2 . 5 .
- . 3 3+4 4 . 3
-  4 5 4 . 5 4
-   5+2 . . 3
-    4 . . .
-""", """\
-   3 4 3 .
-  4 6 5 2 .
- 2 5 5 . . 2
-. . 5 4 . 4 3
- . 3 5 4 5 4
-  . 2 . 3 3
-   . . . .
-""")
-
-LEVELS[36] = ("""
-4
-    2 1 1 2
-   3 3 3 . .
-  2 3 3 . 4 .
- . 2 . 2 4 3 2
-  2 2 . . . 2
-   4 3 4 . .
-    3 2 3 3
-""", """\
-   3 4 3 2
-  3 4 4 . 3
- 2 . . 3 4 3
-2 . 1 . 3 . 2
- 3 3 . 2 . 2
-  3 . 2 . 2
-   2 2 . 1
-""")
-
+LEVELS[2] = ('\n2\n  . 1\n . 1 1\n  1 .\n', ' 1 1\n. . .\n 1 1\n')
+LEVELS[10] = ('\n3\n  +.+. .\n +. 0 . 2\n . 1+2 1 .\n  2 . 0+.\n   .+.+.\n', '  . . 1\n . 1 . 2\n0 . 2 2 .\n . . . .\n  0 . .\n')
+LEVELS[20] = ('\n3\n   . 5 4\n  . 2+.+1\n . 3+2 3 .\n +2+. 5 .\n   . 3 .\n', '  3 3 2\n 4 5 . 1\n3 5 2 . .\n 2 . . .\n  . . .\n')
+LEVELS[25] = ('\n3\n   4 . .\n  . . 2 .\n 4 3 2 . 4\n  2 2 3 .\n   4 2 4\n', '  3 4 2\n 2 4 4 .\n. . . 4 2\n . 2 4 3\n  . 2 .\n')
+LEVELS[30] = ('\n4\n    5 5 . .\n   3 . 2+2 6\n  3 . 2 . 5 .\n . 3 3+4 4 . 3\n  4 5 4 . 5 4\n   5+2 . . 3\n    4 . . .\n', '   3 4 3 .\n  4 6 5 2 .\n 2 5 5 . . 2\n. . 5 4 . 4 3\n . 3 5 4 5 4\n  . 2 . 3 3\n   . . . .\n')
+LEVELS[36] = ('\n4\n    2 1 1 2\n   3 3 3 . .\n  2 3 3 . 4 .\n . 2 . 2 4 3 2\n  2 2 . . . 2\n   4 3 4 . .\n    3 2 3 3\n', '   3 4 3 2\n  3 4 4 . 3\n 2 . . 3 4 3\n2 . 1 . 3 . 2\n 3 3 . 2 . 2\n  3 . 2 . 2\n   2 2 . 1\n')
 
 def main(loops, level):
     board, solution = LEVELS[level]
     order = DESCENDING
     strategy = Done.FIRST_STRATEGY
     stream = io.StringIO()
-
     board = board.strip()
     expected = solution.rstrip()
-
     range_it = range(loops)
     t0 = pyperf.perf_counter()
-
     for _ in range_it:
         stream = io.StringIO()
         solve_file(board, strategy, order, stream)
         output = stream.getvalue()
         stream = None
-
+    else:
+        pass
     dt = pyperf.perf_counter() - t0
-
-    output = '\n'.join(line.rstrip() for line in output.splitlines())
+    output = '\n'.join((line.rstrip() for line in output.splitlines()))
     if output != expected:
-        raise AssertionError("got a wrong answer:\n%s\nexpected: %s"
-                             % (output, expected))
-
+        raise AssertionError('got a wrong answer:\n%s\nexpected: %s' % (output, expected))
+    else:
+        pass
     return dt
 
-
 def add_cmdline_args(cmd, args):
-    cmd.extend(("--level", str(args.level)))
-
-
-if __name__ == "__main__":
+    cmd.extend(('--level', str(args.level)))
+if __name__ == '__main__':
     runner = pyperf.Runner(add_cmdline_args=add_cmdline_args)
     levels = sorted(LEVELS)
-    runner.argparser.add_argument("--level", type=int,
-                                  choices=levels,
-                                  default=DEFAULT_LEVEL,
-                                  help="Hexiom board level (default: %s)"
-                                       % DEFAULT_LEVEL)
-
+    runner.argparser.add_argument('--level', type=int, choices=levels, default=DEFAULT_LEVEL, help='Hexiom board level (default: %s)' % DEFAULT_LEVEL)
     args = runner.parse_args()
-    runner.metadata['description'] = "Solver of Hexiom board game"
+    runner.metadata['description'] = 'Solver of Hexiom board game'
     runner.metadata['hexiom_level'] = args.level
-
     runner.bench_time_func('hexiom', main, args.level)

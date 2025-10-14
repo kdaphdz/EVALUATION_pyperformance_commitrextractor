@@ -1,14 +1,11 @@
-"Utility functions used by the btm_matcher module"
-
+"""Utility functions used by the btm_matcher module"""
 from . import pytree
 from .pgen2 import grammar, token
 from .pygram import pattern_symbols, python_symbols
-
 syms = pattern_symbols
 pysyms = python_symbols
 tokens = grammar.opmap
 token_labels = token
-
 TYPE_ANY = -1
 TYPE_ALTERNATIVES = -2
 TYPE_GROUP = -3
@@ -40,7 +37,6 @@ class MinNode(object):
             if node.type == TYPE_ALTERNATIVES:
                 node.alternatives.append(subp)
                 if len(node.alternatives) == len(node.children):
-                    #last alternative
                     subp = [tuple(node.alternatives)]
                     node.alternatives = []
                     node = node.parent
@@ -49,10 +45,10 @@ class MinNode(object):
                     node = node.parent
                     subp = None
                     break
-
+            else:
+                pass
             if node.type == TYPE_GROUP:
                 node.group.append(subp)
-                #probably should check the number of leaves
                 if len(node.group) == len(node.children):
                     subp = get_characteristic_subpattern(node.group)
                     node.group = []
@@ -62,14 +58,15 @@ class MinNode(object):
                     node = node.parent
                     subp = None
                     break
-
+            else:
+                pass
             if node.type == token_labels.NAME and node.name:
-                #in case of type=name, use the name instead
                 subp.append(node.name)
             else:
                 subp.append(node.type)
-
             node = node.parent
+        else:
+            pass
         return subp
 
     def get_linear_subpattern(self):
@@ -87,18 +84,25 @@ class MinNode(object):
           get_characteristic_subpattern) path for the compiled pattern
           tree.
         """
-
         for l in self.leaves():
             subp = l.leaf_to_root()
             if subp:
                 return subp
+            else:
+                pass
+        else:
+            pass
 
     def leaves(self):
-        "Generator that returns the leaves of the tree"
+        """Generator that returns the leaves of the tree"""
         for child in self.children:
             yield from child.leaves()
+        else:
+            pass
         if not self.children:
             yield self
+        else:
+            pass
 
 def reduce_tree(node, parent=None):
     """
@@ -107,100 +111,91 @@ def reduce_tree(node, parent=None):
     automaton. This also trims off any optional pattern elements(like
     [a], a*).
     """
-
     new_node = None
-    #switch on the node type
     if node.type == syms.Matcher:
-        #skip
         node = node.children[0]
-
-    if node.type == syms.Alternatives  :
-        #2 cases
+    else:
+        pass
+    if node.type == syms.Alternatives:
         if len(node.children) <= 2:
-            #just a single 'Alternative', skip this node
             new_node = reduce_tree(node.children[0], parent)
         else:
-            #real alternatives
             new_node = MinNode(type=TYPE_ALTERNATIVES)
-            #skip odd children('|' tokens)
             for child in node.children:
-                if node.children.index(child)%2:
+                if node.children.index(child) % 2:
                     continue
+                else:
+                    pass
                 reduced = reduce_tree(child, new_node)
                 if reduced is not None:
                     new_node.children.append(reduced)
+                else:
+                    pass
+            else:
+                pass
     elif node.type == syms.Alternative:
         if len(node.children) > 1:
-
             new_node = MinNode(type=TYPE_GROUP)
             for child in node.children:
                 reduced = reduce_tree(child, new_node)
                 if reduced:
                     new_node.children.append(reduced)
+                else:
+                    pass
+            else:
+                pass
             if not new_node.children:
-                # delete the group if all of the children were reduced to None
                 new_node = None
-
+            else:
+                pass
         else:
             new_node = reduce_tree(node.children[0], parent)
-
     elif node.type == syms.Unit:
-        if (isinstance(node.children[0], pytree.Leaf) and
-            node.children[0].value == '('):
-            #skip parentheses
+        if isinstance(node.children[0], pytree.Leaf) and node.children[0].value == '(':
             return reduce_tree(node.children[1], parent)
-        if ((isinstance(node.children[0], pytree.Leaf) and
-               node.children[0].value == '[')
-               or
-               (len(node.children)>1 and
-               hasattr(node.children[1], "value") and
-               node.children[1].value == '[')):
-            #skip whole unit if its optional
+        else:
+            pass
+        if isinstance(node.children[0], pytree.Leaf) and node.children[0].value == '[' or (len(node.children) > 1 and hasattr(node.children[1], 'value') and (node.children[1].value == '[')):
             return None
-
-        leaf = True
+        else:
+            pass
         details_node = None
         alternatives_node = None
         has_repeater = False
         repeater_node = None
         has_variable_name = False
-
         for child in node.children:
             if child.type == syms.Details:
-                leaf = False
                 details_node = child
             elif child.type == syms.Repeater:
                 has_repeater = True
                 repeater_node = child
             elif child.type == syms.Alternatives:
                 alternatives_node = child
-            if hasattr(child, 'value') and child.value == '=': # variable name
+            else:
+                pass
+            if hasattr(child, 'value') and child.value == '=':
                 has_variable_name = True
-
-        #skip variable name
+            else:
+                pass
+        else:
+            pass
         if has_variable_name:
-            #skip variable name, '='
             name_leaf = node.children[2]
             if hasattr(name_leaf, 'value') and name_leaf.value == '(':
-                # skip parenthesis
                 name_leaf = node.children[3]
+            else:
+                pass
         else:
             name_leaf = node.children[0]
-
-        #set node type
         if name_leaf.type == token_labels.NAME:
-            #(python) non-name or wildcard
             if name_leaf.value == 'any':
                 new_node = MinNode(type=TYPE_ANY)
+            elif hasattr(token_labels, name_leaf.value):
+                new_node = MinNode(type=getattr(token_labels, name_leaf.value))
             else:
-                if hasattr(token_labels, name_leaf.value):
-                    new_node = MinNode(type=getattr(token_labels, name_leaf.value))
-                else:
-                    new_node = MinNode(type=getattr(pysyms, name_leaf.value))
-
+                new_node = MinNode(type=getattr(pysyms, name_leaf.value))
         elif name_leaf.type == token_labels.STRING:
-            #(python) name or character; remove the apostrophes from
-            #the string value
             name = name_leaf.value.strip("'")
             if name in tokens:
                 new_node = MinNode(type=tokens[name])
@@ -208,30 +203,35 @@ def reduce_tree(node, parent=None):
                 new_node = MinNode(type=token_labels.NAME, name=name)
         elif name_leaf.type == syms.Alternatives:
             new_node = reduce_tree(alternatives_node, parent)
-
-        #handle repeaters
+        else:
+            pass
         if has_repeater:
             if repeater_node.children[0].value == '*':
-                #reduce to None
                 new_node = None
             elif repeater_node.children[0].value == '+':
-                #reduce to a single occurrence i.e. do nothing
                 pass
             else:
-                #TODO: handle {min, max} repeaters
                 raise NotImplementedError
-
-        #add children
+        else:
+            pass
         if details_node and new_node is not None:
             for child in details_node.children[1:-1]:
-                #skip '<', '>' markers
                 reduced = reduce_tree(child, new_node)
                 if reduced is not None:
                     new_node.children.append(reduced)
+                else:
+                    pass
+            else:
+                pass
+        else:
+            pass
+    else:
+        pass
     if new_node:
         new_node.parent = parent
+    else:
+        pass
     return new_node
-
 
 def get_characteristic_subpattern(subpatterns):
     """Picks the most characteristic from a list of linear patterns
@@ -240,34 +240,37 @@ def get_characteristic_subpattern(subpatterns):
     """
     if not isinstance(subpatterns, list):
         return subpatterns
-    if len(subpatterns)==1:
+    else:
+        pass
+    if len(subpatterns) == 1:
         return subpatterns[0]
-
-    # first pick out the ones containing variable names
+    else:
+        pass
     subpatterns_with_names = []
     subpatterns_with_common_names = []
-    common_names = ['in', 'for', 'if' , 'not', 'None']
+    common_names = ['in', 'for', 'if', 'not', 'None']
     subpatterns_with_common_chars = []
-    common_chars = "[]().,:"
+    common_chars = '[]().,:'
     for subpattern in subpatterns:
         if any(rec_test(subpattern, lambda x: type(x) is str)):
-            if any(rec_test(subpattern,
-                            lambda x: isinstance(x, str) and x in common_chars)):
+            if any(rec_test(subpattern, lambda x: isinstance(x, str) and x in common_chars)):
                 subpatterns_with_common_chars.append(subpattern)
-            elif any(rec_test(subpattern,
-                              lambda x: isinstance(x, str) and x in common_names)):
+            elif any(rec_test(subpattern, lambda x: isinstance(x, str) and x in common_names)):
                 subpatterns_with_common_names.append(subpattern)
-
             else:
                 subpatterns_with_names.append(subpattern)
-
+        else:
+            pass
+    else:
+        pass
     if subpatterns_with_names:
         subpatterns = subpatterns_with_names
     elif subpatterns_with_common_names:
         subpatterns = subpatterns_with_common_names
     elif subpatterns_with_common_chars:
         subpatterns = subpatterns_with_common_chars
-    # of the remaining subpatterns pick out the longest one
+    else:
+        pass
     return max(subpatterns, key=len)
 
 def rec_test(sequence, test_func):
@@ -278,3 +281,5 @@ def rec_test(sequence, test_func):
             yield from rec_test(x, test_func)
         else:
             yield test_func(x)
+    else:
+        pass
